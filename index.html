@@ -1,0 +1,325 @@
+﻿<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אורי מלכת הכפל</title>
+  <style>
+    :root {
+      --bg1: #fff7d6;
+      --bg2: #ffd6e8;
+      --card: #ffffff;
+      --text: #1c1b22;
+      --accent: #ff7f50;
+      --accent-2: #4fc3f7;
+      --ok: #22b573;
+      --bad: #f25f5c;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Rubik", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, #fff2a6 0, transparent 26%),
+        radial-gradient(circle at 90% 15%, #ffc4df 0, transparent 30%),
+        linear-gradient(140deg, var(--bg1), var(--bg2));
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .game {
+      width: min(780px, 95vw);
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #ffffff;
+    }
+
+    .title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+      color: #ff4d6d;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin: 8px 0 18px;
+      font-size: 1rem;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      background: #f8fbff;
+      border: 2px dashed #b6d8ff;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .question {
+      background: #fff6f0;
+      border: 2px solid #ffd3b5;
+      border-radius: 16px;
+      text-align: center;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      padding: 18px;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="number"],
+    select,
+    button {
+      font: inherit;
+      border-radius: 12px;
+      border: 2px solid #d6dde8;
+      padding: 12px 14px;
+    }
+
+    input[type="number"] {
+      width: 150px;
+      font-size: 1.1rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .check {
+      background: var(--accent);
+      color: #fff;
+      border-color: #e86e43;
+    }
+
+    .next {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: #37afd8;
+    }
+
+    .restart {
+      background: #ffe48f;
+      border-color: #f6cc4a;
+    }
+
+    .msg {
+      min-height: 32px;
+      text-align: center;
+      font-weight: 700;
+      margin: 8px 0;
+      font-size: 1.06rem;
+    }
+
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.45rem;
+      margin-top: 8px;
+      min-height: 30px;
+    }
+
+    .foot {
+      text-align: center;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      color: #555;
+    }
+
+    @media (max-width: 600px) {
+      .top {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      input[type="number"],
+      select,
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1 class="title">אורי מלכת הכפל</h1>
+    <p class="subtitle">בואי נתרגל כפל בדרך כיפית! כל תשובה נכונה שווה נקודות וכוכבים.</p>
+
+    <section class="top">
+      <div class="badge" id="score">ניקוד: 0</div>
+      <div class="badge" id="streak">רצף הצלחות: 0</div>
+      <div class="badge" id="best">שיא: 0</div>
+    </section>
+
+    <section class="question" id="question">מתחילים...</section>
+
+    <section class="controls">
+      <select id="maxTable" aria-label="בחירת לוח כפל">
+        <option value="5">רמה קלה (עד 5)</option>
+        <option value="10" selected>רמה רגילה (עד 10)</option>
+        <option value="12">רמה אלופה (עד 12)</option>
+      </select>
+      <input id="answer" type="number" inputmode="numeric" placeholder="התשובה שלך" />
+      <button class="check" id="checkBtn">בדיקה</button>
+      <button class="next" id="nextBtn">שאלה חדשה</button>
+      <button class="restart" id="resetBtn">התחלה מחדש</button>
+    </section>
+
+    <p class="msg" id="msg"></p>
+    <div class="stars" id="stars"></div>
+    <p class="foot">טיפ: כשיודעים את 2, 5 ו־10 קל יותר לפתור גם תרגילים גדולים.</p>
+  </main>
+
+  <script>
+    const questionEl = document.getElementById("question");
+    const answerEl = document.getElementById("answer");
+    const msgEl = document.getElementById("msg");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const bestEl = document.getElementById("best");
+    const starsEl = document.getElementById("stars");
+    const maxTableEl = document.getElementById("maxTable");
+
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const praise = [
+      "אלופה, אורי!",
+      "מדהים! תשובה מושלמת.",
+      "כל הכבוד!",
+      "איזו אלופה את!",
+      "מעולה! ממשיכים קדימה."
+    ];
+
+    let a = 1;
+    let b = 1;
+    let score = 0;
+    let streak = 0;
+    let best = 0;
+
+    function rand(max) {
+      return Math.floor(Math.random() * max) + 1;
+    }
+
+    function newQuestion() {
+      const limit = Number(maxTableEl.value);
+      a = rand(limit);
+      b = rand(limit);
+      questionEl.textContent = `${a} × ${b} = ?`;
+      answerEl.value = "";
+      answerEl.focus();
+      msgEl.textContent = "";
+      msgEl.className = "msg";
+    }
+
+    function render() {
+      scoreEl.textContent = `ניקוד: ${score}`;
+      streakEl.textContent = `רצף הצלחות: ${streak}`;
+      bestEl.textContent = `שיא: ${best}`;
+      starsEl.textContent = "⭐".repeat(Math.min(streak, 10));
+    }
+
+    function onCorrect() {
+      score += 10;
+      streak += 1;
+      if (streak > best) best = streak;
+
+      const txt = praise[Math.floor(Math.random() * praise.length)];
+      msgEl.textContent = `${txt} (${a} × ${b} = ${a * b})`;
+      msgEl.className = "msg ok";
+      render();
+
+      if (streak % 5 === 0) {
+        score += 20;
+        msgEl.textContent += " בונוס רצף +20!";
+        render();
+      }
+    }
+
+    function onWrong() {
+      streak = 0;
+      score = Math.max(0, score - 5);
+      msgEl.textContent = `כמעט! התשובה הנכונה היא ${a * b}. נסי שוב או עברי לשאלה הבאה.`;
+      msgEl.className = "msg bad";
+      render();
+    }
+
+    function checkAnswer() {
+      const value = Number(answerEl.value);
+      if (!Number.isFinite(value)) {
+        msgEl.textContent = "כתבי מספר ואז נבדוק ביחד.";
+        msgEl.className = "msg bad";
+        return;
+      }
+
+      if (value === a * b) {
+        onCorrect();
+      } else {
+        onWrong();
+      }
+    }
+
+    function resetGame() {
+      score = 0;
+      streak = 0;
+      best = 0;
+      render();
+      newQuestion();
+      msgEl.textContent = "התחלה חדשה. בהצלחה אורי!";
+      msgEl.className = "msg";
+    }
+
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", newQuestion);
+    resetBtn.addEventListener("click", resetGame);
+    maxTableEl.addEventListener("change", newQuestion);
+    answerEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    render();
+    newQuestion();
+  </script>
+</body>
+</html>
